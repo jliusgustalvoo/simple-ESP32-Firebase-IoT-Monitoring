@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pantau Kebun Pintar</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    .kotak { border: 2px solid #4CAF50; border-radius: 10px; padding: 20px; display: inline-block; margin: 10px; box-shadow: 2px 2px 10px gray;}
+    h1 { color: #4CAF50; }
+    h2 { font-size: 50px; margin: 0; }
+  </style>
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+
+  <h1>Sistem Pemantauan Cuaca Kebun</h1>
+  
+  <div class="kotak">
+    <p>Suhu Saat Ini:</p>
+    <h2 id="teks-suhu">-- °C</h2>
+  </div>
+
+<div class="kotak">
+  <p>Kelembapan Saat Ini:</p>
+  <h2 id="teks-lembab">-- %</h2>
+</div>
+
+<div class="kotak">
+  <p>Update Terakhir:</p>
+  <h2 id="teks-waktu">--</h2>
+</div>
+
+  <script>
+    // 1. Masukkan Config Firebase Kamu di sini
+var firebaseConfig = {
+  apiKey: "AIzaSyAsrJP-AYYfuiVJ1XRxuPhQ72Cb31of-mM",
+  databaseURL: "https://projectiot1-65c40-default-rtdb.asia-southeast1.firebasedatabase.app/"
+};
+
+    // 2. Inisialisasi Firebase
+    firebase.initializeApp(firebaseConfig);
+    var database = firebase.database();
+
+    // 3. Membaca data Suhu secara Real-Time
+    var referensiSuhu = database.ref('sensor/suhu');
+    referensiSuhu.on('value', (snapshot) => {
+      var dataSuhu = snapshot.val();
+      document.getElementById('teks-suhu').innerText = dataSuhu + " °C";
+    });
+
+    // 4. Membaca data Kelembapan secara Real-Time
+    var referensiLembab = database.ref('sensor/kelembapan');
+    referensiLembab.on('value', (snapshot) => {
+      var dataLembab = snapshot.val();
+      document.getElementById('teks-lembab').innerText = dataLembab + " %";
+    });
+	// 5. Membaca Timestamp secara Real-Time
+	var referensiWaktu = database.ref('sensor/timestamp');
+
+	referensiWaktu.on('value', (snapshot) => {
+  	var dataWaktu = snapshot.val();
+  	document.getElementById('teks-waktu').innerText = dataWaktu;
+	});
+  </script>
+
+</body>
+</html>
