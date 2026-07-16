@@ -1,0 +1,1 @@
+The wiring is simple: just connect the ESP32’s 5V pin to the DHT-11’s VCC, GND to GND, and pin 25 to the DHT-11’s output. For those building a Firebase for the first time, create the ‘api key’ project first, then set authentication to ‘anonymous’ so that the ESP32 can upload data correctly and accurately.
