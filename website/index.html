@@ -111,7 +111,7 @@ var grafikLembab = new Chart(ctxLembab, {
 
     // 3. Membaca data Suhu secara Real-Time
 // Membaca data Suhu secara Real-Time
-var referensiSuhu = database.ref('sensor/suhu');
+var referensiSuhu = database.ref('sensor/realtime/suhu');
 referensiSuhu.on('value', (snapshot) => {
   var dataSuhu = snapshot.val();
   document.getElementById('teks-suhu').innerText = dataSuhu + " °C";
@@ -132,7 +132,7 @@ referensiSuhu.on('value', (snapshot) => {
 
     // 4. Membaca data Kelembapan secara Real-Time
 // Membaca data Kelembapan secara Real-Time
-var referensiLembab = database.ref('sensor/kelembapan');
+var referensiLembab = database.ref('sensor/realtime/kelembapan');
 referensiLembab.on('value', (snapshot) => {
   var dataLembab = snapshot.val();
   document.getElementById('teks-lembab').innerText = dataLembab + " %";
@@ -151,7 +151,7 @@ referensiLembab.on('value', (snapshot) => {
   grafikLembab.update();
 });
 	// 5. Membaca Timestamp secara Real-Time
-	var referensiWaktu = database.ref('sensor/timestamp');
+	var referensiWaktu = database.ref('sensor/realtime/timestamp');
 
 	referensiWaktu.on('value', (snapshot) => {
   	var dataWaktu = snapshot.val();
