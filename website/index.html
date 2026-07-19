@@ -11,6 +11,7 @@
   
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
@@ -31,30 +32,124 @@
   <h2 id="teks-waktu">--</h2>
 </div>
 
+<!-- Grafik Suhu -->
+<div class="kotak" style="width: 90%; max-width: 800px;">
+  <p><b>Grafik Suhu Real-Time</b></p>
+  <canvas id="grafikSuhu"></canvas>
+</div>
+
+<!-- Grafik Kelembapan -->
+<div class="kotak" style="width: 90%; max-width: 800px;">
+  <p><b>Grafik Kelembapan Real-Time</b></p>
+  <canvas id="grafikLembab"></canvas>
+</div>
+
   <script>
     // 1. Masukkan Config Firebase Kamu di sini
 var firebaseConfig = {
   apiKey: "AIzaSyAsrJP-AYYfuiVJ1XRxuPhQ72Cb31of-mM",
   databaseURL: "https://projectiot1-65c40-default-rtdb.asia-southeast1.firebasedatabase.app/"
 };
+// ===============================
+// Membuat Grafik Suhu
+// ===============================
+var ctxSuhu = document.getElementById('grafikSuhu').getContext('2d');
 
+var grafikSuhu = new Chart(ctxSuhu, {
+  type: 'line',
+  data: {
+    labels: [], // Menyimpan waktu
+    datasets: [{
+      label: 'Suhu (°C)',
+      data: [], // Menyimpan data suhu
+      borderColor: 'red',
+      backgroundColor: 'rgba(255, 0, 0, 0.1)',
+      borderWidth: 2,
+      tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: {
+        beginAtZero: false
+      }
+    }
+  }
+});
+// ===============================
+// Membuat Grafik Kelembapan
+// ===============================
+var ctxLembab = document.getElementById('grafikLembab').getContext('2d');
+
+var grafikLembab = new Chart(ctxLembab, {
+  type: 'line',
+  data: {
+    labels: [],
+    datasets: [{
+      label: 'Kelembapan (%)',
+      data: [],
+      borderColor: 'blue',
+      backgroundColor: 'rgba(0, 0, 255, 0.1)',
+      borderWidth: 2,
+      tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100
+      }
+    }
+  }
+});
     // 2. Inisialisasi Firebase
     firebase.initializeApp(firebaseConfig);
     var database = firebase.database();
 
     // 3. Membaca data Suhu secara Real-Time
-    var referensiSuhu = database.ref('sensor/suhu');
-    referensiSuhu.on('value', (snapshot) => {
-      var dataSuhu = snapshot.val();
-      document.getElementById('teks-suhu').innerText = dataSuhu + " °C";
-    });
+// Membaca data Suhu secara Real-Time
+var referensiSuhu = database.ref('sensor/suhu');
+referensiSuhu.on('value', (snapshot) => {
+  var dataSuhu = snapshot.val();
+  document.getElementById('teks-suhu').innerText = dataSuhu + " °C";
+
+  // Tambahkan data ke grafik suhu
+  var waktuSekarang = new Date().toLocaleTimeString();
+  grafikSuhu.data.labels.push(waktuSekarang);
+  grafikSuhu.data.datasets[0].data.push(dataSuhu);
+
+  // Batasi hanya 10 data terakhir
+  if (grafikSuhu.data.labels.length > 10) {
+    grafikSuhu.data.labels.shift();
+    grafikSuhu.data.datasets[0].data.shift();
+  }
+
+  grafikSuhu.update();
+});
 
     // 4. Membaca data Kelembapan secara Real-Time
-    var referensiLembab = database.ref('sensor/kelembapan');
-    referensiLembab.on('value', (snapshot) => {
-      var dataLembab = snapshot.val();
-      document.getElementById('teks-lembab').innerText = dataLembab + " %";
-    });
+// Membaca data Kelembapan secara Real-Time
+var referensiLembab = database.ref('sensor/kelembapan');
+referensiLembab.on('value', (snapshot) => {
+  var dataLembab = snapshot.val();
+  document.getElementById('teks-lembab').innerText = dataLembab + " %";
+
+  // Tambahkan data ke grafik kelembapan
+  var waktuSekarang = new Date().toLocaleTimeString();
+  grafikLembab.data.labels.push(waktuSekarang);
+  grafikLembab.data.datasets[0].data.push(dataLembab);
+
+  // Batasi hanya 10 data terakhir
+  if (grafikLembab.data.labels.length > 10) {
+    grafikLembab.data.labels.shift();
+    grafikLembab.data.datasets[0].data.shift();
+  }
+
+  grafikLembab.update();
+});
 	// 5. Membaca Timestamp secara Real-Time
 	var referensiWaktu = database.ref('sensor/timestamp');
 
